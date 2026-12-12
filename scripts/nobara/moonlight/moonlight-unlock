@@ -1,0 +1,14 @@
+#!/usr/bin/bash
+set -o pipefail
+
+journalctl --user --follow --lines=0 --output=cat \
+    _EXE=/usr/bin/sunshine _SYSTEMD_USER_UNIT=app-dev.lizardbyte.app.Sunshine.service \
+    --grep='^\[[0-9:. -]+\]: Info: CLIENT CONNECTED$' |
+while IFS= read -r event; do
+    session=$(loginctl show-user "$(id -u)" --property=Display --value) || continue
+    [[ -n "$session" ]] || continue
+    [[ $(loginctl show-session "$session" --property=Active --value) == yes ]] || continue
+    if loginctl --no-ask-password unlock-session "$session"; then
+        echo "Requested desktop unlock for session $session on Sunshine client connection."
+    fi
+done

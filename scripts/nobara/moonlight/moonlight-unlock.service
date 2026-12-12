@@ -1,0 +1,12 @@
+[Unit]
+Description=Unlock the current desktop when a Moonlight stream connects
+PartOf=graphical-session.target
+Before=app-dev.lizardbyte.app.Sunshine.service
+
+[Service]
+ExecStart=%h/.local/libexec/moonlight-unlock
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

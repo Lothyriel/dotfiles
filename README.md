@@ -13,3 +13,15 @@ The script restores the desktop monitors, panel layout and size, pinned launcher
 The two pinned launchers use Alacritty and the Google Chrome Flatpak. Install those apps on the new system to use their pins.
 
 The restore also saves a backup of `kcminputrc` and sets the flat acceleration profile for the Compx NK mouse receiver and the libvirtualhid virtual mouse. Log out and back in after restoring to use those settings. KDE stores acceleration per device, so a different mouse can have its own profile.
+
+## Unlock KDE when Moonlight connects
+
+The Nobara setup installs a user service alongside Sunshine. When a paired Moonlight client starts or resumes a stream, the service unlocks your active KDE session, including the physical monitor. After a reboot, sign in to KDE once.
+
+If you already have the Sunshine RPM, run the installer from the checkout in your KDE session. You can run it again to update the service.
+
+```sh
+./scripts/nobara/install-moonlight-unlock.sh
+```
+
+To disable it, run `systemctl --user disable --now moonlight-unlock.service`.
