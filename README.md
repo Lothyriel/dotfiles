@@ -1,0 +1,13 @@
+# Restore the KDE desktop
+
+Run these commands from a terminal in your new Nobara Plasma 6 session.
+
+```sh
+git clone https://github.com/Lothyriel/dotfiles.git
+cd dotfiles
+./scripts/nobara/restore-kde.sh
+```
+
+The script restores the desktop monitors, panel layout and size, pinned launchers, menu icon, and wallpapers for the current activity. It backs up the previous layout and panel settings in the directory it prints, then restarts the Plasma shell. Keep the checkout in place so KDE can load the icon and wallpapers.
+
+The two pinned launchers use Alacritty and the Google Chrome Flatpak. Install those apps on the new system to use their pins.
