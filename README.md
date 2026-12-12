@@ -11,3 +11,5 @@ cd dotfiles
 The script restores the desktop monitors, panel layout and size, pinned launchers, menu icon, and wallpapers for the current activity. It backs up the previous layout and panel settings in the directory it prints, then restarts the Plasma shell. Keep the checkout in place so KDE can load the icon and wallpapers.
 
 The two pinned launchers use Alacritty and the Google Chrome Flatpak. Install those apps on the new system to use their pins.
+
+The restore also saves a backup of `kcminputrc` and sets the flat acceleration profile for the Compx NK mouse receiver and the libvirtualhid virtual mouse. Log out and back in after restoring to use those settings. KDE stores acceleration per device, so a different mouse can have its own profile.

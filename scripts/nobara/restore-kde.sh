@@ -55,6 +55,17 @@ fi
 kwriteconfig6 --file "$next_shell" --group PlasmaViews --group 'Panel 2' --key floating 1
 kwriteconfig6 --file "$next_shell" --group PlasmaViews --group 'Panel 2' --group Defaults --key thickness 46
 
+next_input="$backup/new-kcminputrc"
+if [[ -f $config_dir/kcminputrc ]]; then
+    cp -pL -- "$config_dir/kcminputrc" "$next_input"
+fi
+set_flat_mouse_profile() {
+    kwriteconfig6 --file "$next_input" --group Libinput --group "$1" --group "$2" \
+        --group "$3" --key PointerAccelerationProfile 1
+}
+set_flat_mouse_profile 14139 4297 'Compx NK mouse NANO dongle'
+set_flat_mouse_profile 4617 3 'libvirtualhid Mouse'
+
 replace_config() {
     local file=$1
     if [[ -L $config_dir/$file ]]; then
@@ -68,5 +79,6 @@ replace_config() {
 }
 replace_config "$layout" "$next_layout"
 replace_config plasmashellrc "$next_shell"
+replace_config kcminputrc "$next_input"
 systemctl --user start "$unit"
 trap - EXIT
