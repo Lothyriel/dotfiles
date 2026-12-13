@@ -223,6 +223,15 @@ plugin=org.kde.plasma.marginsseparator
 [Containments][2][Applets][7]
 immutability=1
 plugin=org.kde.milou
+transient=true
+
+[Containments][2][Applets][7][Configuration]
+popupHeight=35
+popupWidth=630
+
+[Containments][2][Applets][7][Configuration][ConfigDialog]
+DialogHeight=630
+DialogWidth=810
 
 [Containments][2][Applets][8]
 activityId=
@@ -322,7 +331,7 @@ hiddenItems=org.kde.plasma.bluetooth,tray-id,System Update Monitor,org.kde.plasm
 knownItems=org.kde.kdeconnect,org.kde.plasma.vault,org.kde.plasma.battery,org.kde.plasma.brightness,org.kde.plasma.networkmanagement,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.notifications,org.kde.plasma.keyboardlayout,org.kde.plasma.printmanager,org.kde.kscreen,org.kde.plasma.keyboardindicator,org.kde.plasma.weather,org.kde.plasma.bluetooth,org.kde.plasma.volume,org.kde.plasma.dwellclicker
 
 [Containments][2][General]
-AppletOrder=39;3;5;6;7;38;8;22;24
+AppletOrder=39;3;5;6;38;8;22;24
 
 [Containments][42]
 activityId=2121808d-22b4-4a4e-b9e5-555e34fc3d32
