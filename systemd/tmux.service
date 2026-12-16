@@ -1,0 +1,17 @@
+[Unit]
+Description=tmux server with saved sessions
+Documentation=https://github.com/tmux-plugins/tmux-continuum
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=forking
+# Starting the server sources ~/.tmux.conf, and continuum then restores the last save.
+ExecStart=/usr/bin/tmux new-session -d -s main
+# Save the sessions before shutdown or logout, while their programs still run.
+ExecStop=%h/.tmux/plugins/tmux-resurrect/scripts/save.sh quiet
+ExecStop=/usr/bin/tmux kill-server
+TimeoutStopSec=15
+
+[Install]
+WantedBy=graphical-session.target

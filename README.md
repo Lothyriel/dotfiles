@@ -25,3 +25,14 @@ If you already have the Sunshine RPM, run the installer from the checkout in you
 ```
 
 To disable it, run `systemctl --user disable --now moonlight-unlock.service`.
+
+## Keep tmux sessions across reboots
+
+Alacritty opens straight into the tmux session `main`. tmux-resurrect and tmux-continuum save every session, window, pane and its contents every 5 minutes. A systemd user service starts the tmux server at login, which restores the last save, and saves once more at logout or shutdown.
+
+```sh
+sudo dnf install -y tmux alacritty
+./scripts/tmux-persist.sh
+```
+
+Press `prefix + Ctrl-s` to save now and `prefix + Ctrl-r` to restore the last save. Saves are kept in `~/.local/share/tmux/resurrect`.

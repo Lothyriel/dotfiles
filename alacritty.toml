@@ -7,3 +7,8 @@ lines = 45
 
 [general]
 working_directory = "repos"
+
+# Attach to the persistent tmux session, or create it
+[terminal.shell]
+program = "tmux"
+args = ["new-session", "-A", "-s", "main"]
