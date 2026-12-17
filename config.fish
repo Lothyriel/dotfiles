@@ -1,9 +1,7 @@
 set -gx EDITOR vim
 set -gx VISUAL vim
 
-function fish_greeting
-    fortune -a
-end
+set -g fish_greeting
 
 function update
     sudo dnf up -y && flatpak update -y
