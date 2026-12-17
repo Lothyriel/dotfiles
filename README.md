@@ -28,11 +28,11 @@ To disable it, run `systemctl --user disable --now moonlight-unlock.service`.
 
 ## Keep tmux sessions across reboots
 
-Alacritty opens straight into the tmux session `main`. tmux-resurrect and tmux-continuum save every session, window, pane and its contents every 5 minutes. A systemd user service starts the tmux server at login, which restores the last save, and saves once more at logout or shutdown.
+Alacritty opens straight into the tmux session `main`. tmux-resurrect and tmux-continuum save every session, window, pane and its contents. A systemd timer saves every 5 minutes, even with no terminal attached. A systemd user service starts the tmux server at login, which restores the last save, and saves once more at logout or shutdown.
 
 ```sh
 sudo dnf install -y tmux alacritty
-./scripts/tmux-persist.sh
+./scripts/tmux-persist.sh   # asks for sudo to install a systemd preset
 ```
 
 Press `prefix + Ctrl-s` to save now and `prefix + Ctrl-r` to restore the last save. Saves are kept in `~/.local/share/tmux/resurrect`.

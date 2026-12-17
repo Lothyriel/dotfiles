@@ -1,0 +1,6 @@
+[Unit]
+Description=Save tmux sessions with tmux-resurrect
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/libexec/tmux-save

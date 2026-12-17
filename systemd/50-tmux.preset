@@ -1,0 +1,5 @@
+# Keep the tmux units enabled when systemctl --user preset-all runs.
+# systemd reads user presets only from system folders: install this one to
+# /etc/systemd/user-preset/.
+enable tmux.service
+enable tmux-save.timer

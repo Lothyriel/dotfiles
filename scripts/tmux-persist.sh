@@ -14,11 +14,17 @@ if [ ! -d ~/.tmux/plugins/tpm ]; then
 fi
 ~/.tmux/plugins/tpm/bin/install_plugins
 
+install -Dm755 "$dotfiles/scripts/tmux-save.sh" ~/.local/libexec/tmux-save
+
 mkdir -p ~/.config/systemd/user
 # Copy, not link: systemd cannot enable a unit linked from outside its search path
-cp "$dotfiles/systemd/tmux.service" ~/.config/systemd/user/tmux.service
+cp "$dotfiles"/systemd/tmux.service "$dotfiles"/systemd/tmux-save.{service,timer} ~/.config/systemd/user/
+# The preset keeps the units enabled if something runs systemctl --user preset-all.
+# systemd reads user presets only from system folders, so this one needs sudo.
+sudo install -Dm644 "$dotfiles/systemd/50-tmux.preset" /etc/systemd/user-preset/50-tmux.preset
 systemctl --user daemon-reload
 systemctl --user enable tmux.service
+systemctl --user enable --now tmux-save.timer
 if ! tmux has-session 2>/dev/null; then
     systemctl --user start tmux.service
 fi

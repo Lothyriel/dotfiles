@@ -35,7 +35,7 @@ sudo dnf install -y neovim
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 tmux source-file ~/.tmux.conf
 ~/.tmux/plugins/tpm/bin/install_plugins
-systemctl --user daemon-reload && systemctl --user enable --now tmux.service
+systemctl --user daemon-reload && systemctl --user enable --now tmux.service tmux-save.timer
 // Ctrl+b, then Shift+i
 # rust
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
