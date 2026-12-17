@@ -15,6 +15,8 @@ fi
 ~/.tmux/plugins/tpm/bin/install_plugins
 
 install -Dm755 "$dotfiles/scripts/tmux-save.sh" ~/.local/libexec/tmux-save
+install -Dm755 "$dotfiles/scripts/claude-tmux-save-map.sh" ~/.local/libexec/claude-tmux-save-map
+install -Dm755 "$dotfiles/scripts/claude-tmux-resume.sh" ~/.local/bin/claude-tmux-resume
 
 mkdir -p ~/.config/systemd/user
 # Copy, not link: systemd cannot enable a unit linked from outside its search path

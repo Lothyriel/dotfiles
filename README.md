@@ -36,3 +36,5 @@ sudo dnf install -y tmux alacritty
 ```
 
 Press `prefix + Ctrl-s` to save now and `prefix + Ctrl-r` to restore the last save. Saves are kept in `~/.local/share/tmux/resurrect`.
+
+Panes running Claude Code reopen the same conversation. After every save, a resurrect hook records which session each pane runs (`~/.local/share/tmux/resurrect/claude-sessions`), and the restore runs `claude-tmux-resume`, which resumes that session from the folder it ran in, with its `--permission-mode`/`--model` flags. A pane with no recorded session starts a new one.
