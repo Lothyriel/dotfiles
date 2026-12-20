@@ -1,5 +1,7 @@
 # Restore the KDE desktop
 
+For a full workstation restore, follow the [agent restore guide](AGENTS.md). It covers installation order, configuration backups, and verification for Nobara, WSL, and Windows.
+
 Run these commands from a terminal in your new Nobara Plasma 6 session.
 
 ```sh
