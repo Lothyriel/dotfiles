@@ -10,7 +10,7 @@ Use [the Nobara setup notes](scripts/nobara/setup.sh) as the package and setting
 
 - Restore the recorded Flatpaks and the two user Flatpak overrides. Preserve any existing custom `~/.XCompose` before fetching the version specified in the notes. Check `flatpak list --app`, `flatpak override --user --show`, and `flatpak override --user --show com.google.Chrome`. Chrome and Alacritty provide the saved KDE panel launchers.
 - Install the listed terminal, development, and CLI packages before loading their configs. The notes include the LazyGit and Sunshine COPRs, Rust and Cargo tools, .NET 10, Git identity, GitHub CLI, and Fly CLI. Use the recorded Git identity when restoring the owner's account. Let the user complete interactive authentication if credentials are needed.
-- Set the login shell to the installed Fish path with `chsh` as in the notes. Install Fisher and the Agnoster theme before linking the saved Fish config, so theme setup cannot edit the checkout through the link. The saved config uses `fortune`, `eza`, `zoxide`, and a PNPM path under `/home/jx`. Adapt that path locally for a different account.
+- Set the login shell to the installed Fish path with `chsh` as in the notes. Install Fisher and the Agnoster theme before linking the saved Fish config, so theme setup cannot edit the checkout through the link. The saved config uses `eza`, `zoxide`, and a PNPM path under `/home/jx`. Adapt that path locally for a different account.
 
 ## User configuration links
 
@@ -42,7 +42,7 @@ link_config "$repo/tmux.conf" "$HOME/.tmux.conf"
 
 - **Neovim**. Link the entire `nvim/` directory to include LazyVim extras, Lua plugins, and the lockfile. Start Neovim to bootstrap lazy.nvim, run `:Lazy restore` to apply the pinned revisions, then check `:checkhealth` and `:Mason` for missing tools.
 - **Fish and Alacritty**. Check `fish -n "$config_dir/fish/config.fish"`, launch an interactive Fish shell, and open Alacritty. The saved terminal config requests 200 columns, 45 lines, and 0.9 opacity.
-- **tmux**. Install TPM at `~/.tmux/plugins/tpm` using the clone command in the setup notes if absent. Start tmux, source `~/.tmux.conf`, then use the tmux prefix followed by capital `I` to install the listed plugins. Verify `tmux show-options -gv mouse` prints `on`.
+- **tmux**. After linking the configs and installing Fish, tmux, and Alacritty, run `./scripts/tmux-persist.sh`. It installs TPM plugins, the save and Claude Code resume helpers, the user units, and the system preset. Verify `systemctl --user is-enabled tmux.service tmux-save.timer` and `systemctl --user is-active tmux-save.timer`. Open Alacritty and confirm it attaches to the `main` session. See the [README](README.md#keep-tmux-sessions-across-reboots) for the save and restore keys.
 - **Rider**. When Rider is installed at `/opt/rider`, link `apps/rider.desktop` to `${XDG_DATA_HOME:-$HOME/.local/share}/applications/rider.desktop` using the same helper. Verify the launcher's `Exec` and `Icon` paths exist and the application opens from KDE.
 
 ## Plasma desktop
