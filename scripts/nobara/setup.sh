@@ -58,7 +58,7 @@ sudo dnf install eza -y
 sudo dnf install podman-compose -y
 
 sudo dnf copr enable lizardbyte/beta
-sudo dnf install Sunshine -y && bash "$(dirname -- "$0")/install-moonlight-unlock.sh"
+sudo dnf install Sunshine -y && bash "$(dirname -- "$0")/install-moonlight-host.sh"
 
 # dotnet
 sudo dnf install dotnet-sdk-10.0 -y

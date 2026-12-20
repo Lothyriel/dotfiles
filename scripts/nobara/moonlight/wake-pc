@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+import socket
+
+mac = bytes.fromhex("b42e99ebd83f")
+packet = b"\xff" * 6 + mac * 16
+with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender:
+    sender.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    sender.sendto(packet, ("10.0.0.255", 40009))

@@ -14,17 +14,28 @@ The two pinned launchers use Alacritty and the Google Chrome Flatpak. Install th
 
 The restore also saves a backup of `kcminputrc` and sets the flat acceleration profile for the Compx NK mouse receiver and the libvirtualhid virtual mouse. Log out and back in after restoring to use those settings. KDE stores acceleration per device, so a different mouse can have its own profile.
 
-## Unlock KDE when Moonlight connects
+## Wake and connect with Moonlight
 
-The Nobara setup installs a user service alongside Sunshine. When a paired Moonlight client starts or resumes a stream, the service unlocks your active KDE session, including the physical monitor. After a reboot, sign in to KDE once.
+The Nobara setup configures this Radeon PC for unattended streaming. At boot, Plasma Login signs in your user and KDE starts locked. Sunshine starts in that session with KWin capture and VA-API hardware encoding. Starting or resuming a stream from a paired Moonlight client unlocks the same desktop you see on the physical monitor.
 
-If you already have the Sunshine RPM, run the installer from the checkout in your KDE session. You can run it again to update the service.
+If the Sunshine RPM is already installed, restore the host from a terminal in your KDE Wayland session. Run as your normal user. The installer uses `sudo` for Plasma Login and enables magic-packet wake on the active Ethernet profile for `eno1`. Pass another interface name as the first argument if needed.
 
 ```sh
-./scripts/nobara/install-moonlight-unlock.sh
+./scripts/nobara/install-moonlight-host.sh
 ```
 
-To disable it, run `systemctl --user disable --now moonlight-unlock.service`.
+On a fresh Sunshine installation, complete Moonlight pairing once. Automatic login takes effect at the next boot.
+
+To restore the wake command on the LAN server, run the first command from this checkout. Run the second whenever you want to wake the PC.
+
+```sh
+ssh loty.click 'install -m 700 /dev/stdin ~/wake-pc' < scripts/nobara/moonlight/wake-pc
+ssh loty.click ./wake-pc
+```
+
+The sender targets this PC’s Ethernet MAC `b4:2e:99:eb:d8:3f` on broadcast address `10.0.0.255`. Wake from suspend has been tested on this hardware. Wake from a full shutdown also depends on the firmware powering the Ethernet adapter.
+
+For just the unlock service, run `./scripts/nobara/install-moonlight-unlock.sh`. To disable that service, run `systemctl --user disable --now moonlight-unlock.service`. To turn off boot autologin, run `sudo kwriteconfig6 --file /etc/plasmalogin.conf --group Autologin --key User --delete`.
 
 ## Keep tmux sessions across reboots
 
