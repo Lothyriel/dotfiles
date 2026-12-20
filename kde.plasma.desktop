@@ -220,19 +220,6 @@ launchers=applications:Alacritty.desktop,applications:com.google.Chrome.desktop
 immutability=1
 plugin=org.kde.plasma.marginsseparator
 
-[Containments][2][Applets][7]
-immutability=1
-plugin=org.kde.milou
-transient=true
-
-[Containments][2][Applets][7][Configuration]
-popupHeight=35
-popupWidth=630
-
-[Containments][2][Applets][7][Configuration][ConfigDialog]
-DialogHeight=630
-DialogWidth=810
-
 [Containments][2][Applets][8]
 activityId=
 formfactor=0
