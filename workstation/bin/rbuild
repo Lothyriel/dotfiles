@@ -10,7 +10,12 @@
 # inherits the descriptor, so the slot stays held exactly as long as the build runs.
 # Busy (no slot, or low RAM) and no --wait: exit 75 at once, naming who holds the slots.
 #
-# Tunables: RBUILD_SLOTS (2) RBUILD_JOBS (10) RBUILD_MIN_RAM_GB (4) RBUILD_MIN_DISK_GB (40)
+# Two lanes: heavy commands (build, test, run, wasm bundles...) share RBUILD_SLOTS slots, since two
+# of them at once outgrow the shared memory cap; 'cargo check' and 'cargo clippy' (no codegen,
+# much less memory) use their own RBUILD_LIGHT_SLOTS slots with fewer jobs, next to a build.
+#
+# Tunables: RBUILD_SLOTS (1) RBUILD_JOBS (10) RBUILD_LIGHT_SLOTS (1) RBUILD_LIGHT_JOBS (4)
+#           RBUILD_MIN_RAM_GB (4) RBUILD_MIN_DISK_GB (40)
 #           RBUILD_DISK_PATH (~/repos) RBUILD_MEM_MAX (unset; e.g. 14G also caps this one
 #           build's memory)
 #
@@ -19,8 +24,10 @@
 # killed at that cap is reported as such.
 set -uo pipefail
 
-SLOTS=${RBUILD_SLOTS:-2}
+SLOTS=${RBUILD_SLOTS:-1}
 JOBS=${RBUILD_JOBS:-10}
+LIGHT_SLOTS=${RBUILD_LIGHT_SLOTS:-1}
+LIGHT_JOBS=${RBUILD_LIGHT_JOBS:-4}
 MIN_RAM_GB=${RBUILD_MIN_RAM_GB:-4}
 MIN_DISK_GB=${RBUILD_MIN_DISK_GB:-40}
 DISK_PATH=${RBUILD_DISK_PATH:-$HOME/repos}
@@ -45,15 +52,32 @@ done
 free_ram_gb() { awk '/^MemAvailable:/ { printf "%d", $2 / 1048576 }' /proc/meminfo; }
 free_disk_gb() { df -BG --output=avail "$DISK_PATH" 2>/dev/null | tail -1 | tr -dc 0-9; }
 
+# Slot names of a lane (heavy, light or all), as lock-file stems in $STATE.
+slot_names() {
+  local n
+  if [[ $1 != light ]]; then for ((n = 0; n < SLOTS; n++)); do echo "slot-$n"; done; fi
+  if [[ $1 != heavy ]]; then for ((n = 0; n < LIGHT_SLOTS; n++)); do echo "light-$n"; done; fi
+}
+
 holders() {
-  for ((n = 0; n < SLOTS; n++)); do
-    local f=$STATE/slot-$n.info
+  local name f
+  for name in $(slot_names all); do
+    f=$STATE/$name.info
     if [[ -f $f ]] && kill -0 "$(sed -n 1p "$f")" 2>/dev/null; then
-      echo "  slot $n: $(sed -n 3p "$f")  [$(sed -n 2p "$f"), pid $(sed -n 1p "$f"), since $(sed -n 4p "$f")]"
+      echo "  $name: $(sed -n 3p "$f")  [$(sed -n 2p "$f"), pid $(sed -n 1p "$f"), since $(sed -n 4p "$f")]"
     else
-      echo "  slot $n: free"
+      echo "  $name: free"
     fi
   done
+}
+
+# 'cargo [+toolchain] [options] check|clippy ...', optionally after env/VAR=value: light lane.
+is_light() {
+  while [[ $# -gt 0 && ( $1 == env || $1 == *=* ) ]]; do shift; done
+  [[ $# -gt 0 && ${1##*/} == cargo ]] || return 1
+  shift
+  while [[ $# -gt 0 && ( $1 == +* || $1 == -* ) ]]; do shift; done
+  [[ ${1:-} == check || ${1:-} == clippy ]]
 }
 
 busy() {
@@ -69,18 +93,19 @@ EOF
   exit $EXIT_BUSY
 }
 
-# Try each slot once; on success leaves the lock on fd 9 and sets SLOT.
+# Try each slot of $LANE once; on success leaves the lock on fd 9 and sets SLOT.
 try_slot() {
-  for ((n = 0; n < SLOTS; n++)); do
-    exec 9>"$STATE/slot-$n.lock"
-    if flock -n 9; then SLOT=$n; return 0; fi
+  local name
+  for name in $(slot_names "$LANE"); do
+    exec 9>"$STATE/$name.lock"
+    if flock -n 9; then SLOT=$name; return 0; fi
     exec 9>&-
   done
   return 1
 }
 
 if ((status)); then
-  echo "Build slots ($SLOTS, $JOBS jobs each):"; holders
+  echo "Build slots: $SLOTS heavy ($JOBS jobs), $LIGHT_SLOTS light for cargo check/clippy ($LIGHT_JOBS jobs):"; holders
   echo "Free RAM:  $(free_ram_gb) GB (gate needs $MIN_RAM_GB GB)"
   echo "Free disk: $(free_disk_gb) GB at $DISK_PATH (cleanup below $MIN_DISK_GB GB)"
   exit 0
@@ -89,8 +114,8 @@ fi
 # Cleanup holds every slot so nothing is removed under a running build.
 if ((clean)) || (( $(free_disk_gb) < MIN_DISK_GB )); then
   deadline=$((SECONDS + wait_s)); fds=()
-  for ((n = 0; n < SLOTS; n++)); do
-    exec {fd}>"$STATE/slot-$n.lock"
+  for name in $(slot_names all); do
+    exec {fd}>"$STATE/$name.lock"
     left=$((deadline - SECONDS)); ((left < 0)) && left=0
     flock -w "$left" "$fd" || busy "disk cleanup needed but builds are running"
     fds+=("$fd")
@@ -105,7 +130,9 @@ fi
 
 [[ $# -eq 0 ]] && { echo "rbuild: no command given" >&2; exit 2; }
 
-deadline=$((SECONDS + wait_s)); reason="all build slots taken"
+if is_light "$@"; then LANE=light; JOBS=$LIGHT_JOBS; else LANE=heavy; fi
+
+deadline=$((SECONDS + wait_s)); reason="all $LANE build slots taken"
 while :; do
   if try_slot; then
     ram=$(free_ram_gb)
@@ -113,20 +140,20 @@ while :; do
     reason="free RAM ${ram} GB is below ${MIN_RAM_GB} GB"
     exec 9>&-
   else
-    reason="all build slots taken"
+    reason="all $LANE build slots taken"
   fi
   ((SECONDS >= deadline)) && busy "$reason"
   sleep $POLL
 done
 
-info=$STATE/slot-$SLOT.info
+info=$STATE/$SLOT.info
 printf '%s\n%s\n%s\n%s\n' "$$" "$PWD" "$*" "$(date '+%F %T')" > "$info"
 trap 'rm -f "$info"' EXIT
 export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-$JOBS}
 export RUST_TEST_THREADS=${RUST_TEST_THREADS:-$JOBS}
 export NEXTEST_TEST_THREADS=${NEXTEST_TEST_THREADS:-$JOBS}
 export RBUILD_SLOT=$SLOT
-echo "rbuild: slot $SLOT, $CARGO_BUILD_JOBS jobs: $*" >&2
+echo "rbuild: $SLOT, $CARGO_BUILD_JOBS jobs: $*" >&2
 
 slice_events=/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/rbuild.slice/memory.events
 oom_kills() { awk '$1 == "oom_kill" { print $2 }' "$slice_events" 2>/dev/null || echo 0; }
