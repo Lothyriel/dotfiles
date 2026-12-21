@@ -51,3 +51,9 @@ sudo dnf install -y tmux alacritty
 Press `prefix + Ctrl-s` to save now and `prefix + Ctrl-r` to restore the last save. Saves are kept in `~/.local/share/tmux/resurrect`.
 
 Panes running Claude Code reopen the same conversation. After every save, a resurrect hook records which session each pane runs (`~/.local/share/tmux/resurrect/claude-sessions`), and the restore runs `claude-tmux-resume`, which resumes that session from the folder it ran in, with its `--permission-mode`/`--model` flags. A pane with no recorded session starts a new one.
+
+Each Claude Code window's label starts with a colored Nerd Font icon for its state: yellow hourglass working, orange hand waiting for you (permission prompt or question), purple cog turn over but background shells, subagents or monitors still running, green check ready, red cross the turn failed. `scripts/claude-tmux-status.sh` sets it from Claude Code hooks in `~/.claude/settings.json` (SessionStart, UserPromptSubmit, Pre/PostToolUse, PermissionRequest, Notification, Stop, Interrupt, StopFailure, SessionEnd), each running `~/.local/libexec/claude-tmux-status <working|waiting|stop|failed|clear>`.
+
+## Fonts
+
+`./scripts/install-fonts.sh` installs JetBrainsMono Nerd Font for the current user; Alacritty uses it, and the tmux and nvim icons need it.
