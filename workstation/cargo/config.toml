@@ -1,0 +1,10 @@
+# ~/.cargo/config.toml, written by workstation/install.sh with your home folder filled in.
+# Every rustc, rustdoc and C/C++ compile goes through the kache cache.
+[build]
+rustdoc = "__HOME__/.local/lib/kache/shims/rustdoc"
+rustc-wrapper = "__HOME__/.local/share/mise/installs/github-kunobi-ninja-kache/latest/kache"
+
+[env]
+HOST_CC = "__HOME__/.local/share/mise/installs/github-kunobi-ninja-kache/latest/kache cc"
+HOST_CXX = "__HOME__/.local/share/mise/installs/github-kunobi-ninja-kache/latest/kache c++"
+CC_KNOWN_WRAPPER_CUSTOM = "kache"

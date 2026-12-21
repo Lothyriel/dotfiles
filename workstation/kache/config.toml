@@ -1,0 +1,18 @@
+# ~/.config/kache/config.toml, written by workstation/install.sh with your home folder filled in.
+[cache]
+# Store on the same reflink-capable filesystem (XFS/btrfs) as ~/repos, so restores share blocks.
+local_store = "__HOME__/.cache/kache"
+# Test, example and bin outputs churn on every edit and are almost never reused.
+cache_executables = false
+# Drop entries nothing has reused in three days.
+gc_max_age_hours = 72
+# Stored blob bytes before garbage collection starts.
+local_max_size = "150GB"
+# Keep 40 GiB of the disk free. Below this floor, builds remove cache entries.
+auto_recover_min_free_bytes = 42949672960
+# Below the floor, also remove target directories that no build used for one day.
+auto_recover_targets = true
+# Remove target directories that no build used for 14 days.
+auto_clean_idle_targets_days = 14
+# Remove build units and incremental graphs that no build used for 3 days.
+auto_clean_unused_units_days = 3
