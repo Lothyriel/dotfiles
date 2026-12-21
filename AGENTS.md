@@ -41,9 +41,15 @@ link_config "$repo/tmux.conf" "$HOME/.tmux.conf"
 ```
 
 - **Neovim**. Link the entire `nvim/` directory to include LazyVim extras, Lua plugins, and the lockfile. Start Neovim to bootstrap lazy.nvim, run `:Lazy restore` to apply the pinned revisions, then check `:checkhealth` and `:Mason` for missing tools.
-- **Fish and Alacritty**. Check `fish -n "$config_dir/fish/config.fish"`, launch an interactive Fish shell, and open Alacritty. The saved terminal config requests 200 columns, 45 lines, and 0.9 opacity.
+- **Fish and Alacritty**. Run `./scripts/install-fonts.sh` first: Alacritty, the tmux icons and Neovim use JetBrainsMono Nerd Font. Check `fish -n "$config_dir/fish/config.fish"`, launch an interactive Fish shell, and open Alacritty. The saved terminal config requests 200 columns, 45 lines, and 0.9 opacity.
 - **tmux**. After linking the configs and installing Fish, tmux, and Alacritty, run `./scripts/tmux-persist.sh`. It installs TPM plugins, the save and Claude Code resume helpers, the user units, and the system preset. Verify `systemctl --user is-enabled tmux.service tmux-save.timer` and `systemctl --user is-active tmux-save.timer`. Open Alacritty and confirm it attaches to the `main` session. See the [README](README.md#keep-tmux-sessions-across-reboots) for the save and restore keys.
 - **Rider**. When Rider is installed at `/opt/rider`, link `apps/rider.desktop` to `${XDG_DATA_HOME:-$HOME/.local/share}/applications/rider.desktop` using the same helper. Verify the launcher's `Exec` and `Icon` paths exist and the application opens from KDE.
+
+## Build workstation
+
+On a machine that runs parallel Rust builds, install kache with `mise use -g github:kunobi-ninja/kache`, then run `./workstation/install.sh`. It links the `rbuild` build gate, its shared memory limit (`rbuild.slice`), the kache daemon and the Fish environment, and writes the kache and Cargo configs with the user's home filled in. Files it replaces are kept as `<file>.bak-<timestamp>`. See [the workstation README](workstation/README.md).
+
+Verify `systemctl --user is-active kache.service`, `systemctl --user show -p MemoryMax rbuild.slice` (22G), and that `rbuild bash -c 'cat /proc/self/cgroup'` runs inside `rbuild.slice`.
 
 ## Plasma desktop
 
