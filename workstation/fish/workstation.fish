@@ -14,3 +14,8 @@ end
 fish_add_path -g $HOME/.local/lib/kache/shims
 set -q CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER
 or set -gx CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER 'kache test-runner'
+# The real Cargo behind kache's shim. Without it, in a folder where mise does not manage Rust,
+# kache's shim and mise's shim call each other until kache gives up. rustup's proxy still
+# follows each project's rust-toolchain.toml.
+set -q KACHE_REAL_CARGO
+or set -gx KACHE_REAL_CARGO $HOME/.cargo/bin/cargo
