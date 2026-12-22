@@ -13,7 +13,7 @@ The script links or writes the files below and keeps any file it replaces as
 
 | File | Installed as | What it does |
 | --- | --- | --- |
-| `bin/rbuild` | `~/.local/bin/rbuild` | Build gate: one heavy build at a time, plus one `cargo check`/`clippy` |
+| `bin/rbuild` | `~/.local/bin/rbuild` | Build gate: one build, test, check or clippy at a time |
 | `systemd/rbuild.slice` | `~/.config/systemd/user/rbuild.slice` | Shared memory limit and low priority for those builds |
 | `systemd/kache.service` | `~/.config/systemd/user/kache.service` | kache daemon |
 | `kache/config.toml` | `~/.config/kache/config.toml` | Cache store, size and cleanup |
@@ -22,10 +22,10 @@ The script links or writes the files below and keeps any file it replaces as
 
 ## rbuild
 
-Prefix heavy commands: `rbuild cargo test -p my-crate`. Builds, tests, `cargo run` and other
-heavy commands share one slot with 10 jobs; `cargo check` and `cargo clippy` (no code generation,
-far less memory) get a second slot with 4 jobs, so they can run next to a build. Two full builds
-at once kept outgrowing the memory limit below. When the slot is taken it exits
+Prefix heavy commands: `rbuild cargo test -p my-crate`. Builds, tests, `cargo run`, `cargo check`
+and `cargo clippy` take turns in one slot with 10 jobs: on a 32 GB machine even a test build next to
+a clippy run (7.5 GB on a large crate) outgrew the memory limit below. `RBUILD_LIGHT_SLOTS=1` gives
+check and clippy their own lane again on a bigger machine. When the slot is taken it exits
 with code 75 at once and names who holds it; `rbuild --wait=1800 <command>` waits instead.
 `rbuild --status` shows the slots and free RAM and disk, and `rbuild --clean` waits for every
 slot and then cleans the kache store. Cleanup also runs on its own when free disk drops below

@@ -10,11 +10,11 @@
 # inherits the descriptor, so the slot stays held exactly as long as the build runs.
 # Busy (no slot, or low RAM) and no --wait: exit 75 at once, naming who holds the slots.
 #
-# Two lanes: heavy commands (build, test, run, wasm bundles...) share RBUILD_SLOTS slots, since two
-# of them at once outgrow the shared memory cap; 'cargo check' and 'cargo clippy' (no codegen,
-# much less memory) use their own RBUILD_LIGHT_SLOTS slots with fewer jobs, next to a build.
+# One slot by default: on a 32 GB machine even a test build next to a clippy run (7.5 GB on a
+# large crate) outgrew the memory cap. RBUILD_LIGHT_SLOTS=1 adds a lane where 'cargo check' and
+# 'cargo clippy' run next to a build with RBUILD_LIGHT_JOBS jobs; with 0 they share the slot.
 #
-# Tunables: RBUILD_SLOTS (1) RBUILD_JOBS (10) RBUILD_LIGHT_SLOTS (1) RBUILD_LIGHT_JOBS (4)
+# Tunables: RBUILD_SLOTS (1) RBUILD_JOBS (10) RBUILD_LIGHT_SLOTS (0) RBUILD_LIGHT_JOBS (4)
 #           RBUILD_MIN_RAM_GB (4) RBUILD_MIN_DISK_GB (40)
 #           RBUILD_DISK_PATH (~/repos) RBUILD_MEM_MAX (unset; e.g. 14G also caps this one
 #           build's memory)
@@ -26,7 +26,7 @@ set -uo pipefail
 
 SLOTS=${RBUILD_SLOTS:-1}
 JOBS=${RBUILD_JOBS:-10}
-LIGHT_SLOTS=${RBUILD_LIGHT_SLOTS:-1}
+LIGHT_SLOTS=${RBUILD_LIGHT_SLOTS:-0}
 LIGHT_JOBS=${RBUILD_LIGHT_JOBS:-4}
 MIN_RAM_GB=${RBUILD_MIN_RAM_GB:-4}
 MIN_DISK_GB=${RBUILD_MIN_DISK_GB:-40}
@@ -105,7 +105,12 @@ try_slot() {
 }
 
 if ((status)); then
-  echo "Build slots: $SLOTS heavy ($JOBS jobs), $LIGHT_SLOTS light for cargo check/clippy ($LIGHT_JOBS jobs):"; holders
+  if ((LIGHT_SLOTS > 0)); then
+    echo "Build slots: $SLOTS heavy ($JOBS jobs), $LIGHT_SLOTS light for cargo check/clippy ($LIGHT_JOBS jobs):"
+  else
+    echo "Build slots: $SLOTS for every build, test, check and clippy ($JOBS jobs):"
+  fi
+  holders
   echo "Free RAM:  $(free_ram_gb) GB (gate needs $MIN_RAM_GB GB)"
   echo "Free disk: $(free_disk_gb) GB at $DISK_PATH (cleanup below $MIN_DISK_GB GB)"
   exit 0
@@ -130,7 +135,7 @@ fi
 
 [[ $# -eq 0 ]] && { echo "rbuild: no command given" >&2; exit 2; }
 
-if is_light "$@"; then LANE=light; JOBS=$LIGHT_JOBS; else LANE=heavy; fi
+if ((LIGHT_SLOTS > 0)) && is_light "$@"; then LANE=light; JOBS=$LIGHT_JOBS; else LANE=heavy; fi
 
 deadline=$((SECONDS + wait_s)); reason="all $LANE build slots taken"
 while :; do
