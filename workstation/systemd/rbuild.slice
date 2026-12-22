@@ -3,10 +3,12 @@ Description=Builds started through rbuild (shared memory limit)
 
 [Slice]
 # All rbuild builds together. At MemoryMax the kernel kills a process inside the builds only,
-# so about 8 GB of RAM stays for the desktop and apps. No MemoryHigh: throttling builds near
+# before the whole machine runs out: the desktop, apps, and the compressed swap holding their
+# idle memory (zram lives in RAM too) need the other ~12 GB. 22G let builds plus that overflow
+# 30 GB and stall the desktop and remote sessions (2026-12-22). No MemoryHigh: throttling builds near
 # the cap made them evict their file cache and re-read it, and that disk storm froze the
 # desktop (2026-12-21). Failing fast is better than grinding.
-MemoryMax=22G
+MemoryMax=18G
 MemorySwapMax=2G
 # The desktop and apps (weight 100) win CPU and disk time when builds compete with them.
 CPUWeight=20

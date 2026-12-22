@@ -49,7 +49,7 @@ link_config "$repo/tmux.conf" "$HOME/.tmux.conf"
 
 On a machine that runs parallel Rust builds, install kache with `mise use -g github:kunobi-ninja/kache`, then run `./workstation/install.sh`. It links the `rbuild` build gate, its shared memory limit (`rbuild.slice`), the kache daemon and the Fish environment, and writes the kache and Cargo configs with the user's home filled in. Files it replaces are kept as `<file>.bak-<timestamp>`. See [the workstation README](workstation/README.md).
 
-Verify `systemctl --user is-active kache.service`, `systemctl --user show -p MemoryMax rbuild.slice` (22G), and that `rbuild bash -c 'cat /proc/self/cgroup'` runs inside `rbuild.slice`.
+Verify `systemctl --user is-active kache.service`, `systemctl --user show -p MemoryMax rbuild.slice` (18G), and that `rbuild bash -c 'cat /proc/self/cgroup'` runs inside `rbuild.slice`.
 
 ## Plasma desktop
 

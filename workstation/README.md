@@ -31,8 +31,8 @@ with code 75 at once and names who holds it; `rbuild --wait=1800 <command>` wait
 slot and then cleans the kache store. Cleanup also runs on its own when free disk drops below
 40 GB.
 
-Every build runs in `rbuild.slice`. All builds together get at most 22 GB of RAM and 2 GB of
-swap, so the desktop and apps keep about 8 GB on a 32 GB machine, and the desktop wins CPU and
+Every build runs in `rbuild.slice`. All builds together get at most 18 GB of RAM and 2 GB of
+swap, so the desktop and apps keep about 12 GB on a 32 GB machine (compressed swap lives in RAM too), and the desktop wins CPU and
 disk time when they compete. When the builds reach the limit, the kernel stops a build process
 and rbuild prints `rbuild: OUT OF MEMORY ... This is not a code error`: run it again once the
 other build has finished. There is deliberately no soft limit (`MemoryHigh`): throttling builds
