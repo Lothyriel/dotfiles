@@ -158,6 +158,10 @@ export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-$JOBS}
 export RUST_TEST_THREADS=${RUST_TEST_THREADS:-$JOBS}
 export NEXTEST_TEST_THREADS=${NEXTEST_TEST_THREADS:-$JOBS}
 export RBUILD_SLOT=$SLOT
+# Line tables only (file:line in panics and backtraces, no variable info): nobody runs a
+# debugger here, and full debuginfo pushed a single large test crate past the memory cap.
+export CARGO_PROFILE_DEV_DEBUG=${CARGO_PROFILE_DEV_DEBUG:-line-tables-only}
+export CARGO_PROFILE_TEST_DEBUG=${CARGO_PROFILE_TEST_DEBUG:-line-tables-only}
 echo "rbuild: $SLOT, $CARGO_BUILD_JOBS jobs: $*" >&2
 
 slice_events=/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/rbuild.slice/memory.events
